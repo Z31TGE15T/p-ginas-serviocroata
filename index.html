@@ -1,0 +1,106 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; }
+  .wrap { padding: 1rem 0; }
+  .detail { display: flex; align-items: center; gap: 20px; background: #f0f4ff; border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border: 1.5px solid #c7d4f7; }
+  .detail-letter { font-size: 52px; font-weight: 500; color: #3451b2; line-height: 1; min-width: 64px; text-align: center; }
+  .detail-sound { font-size: 15px; color: #444; margin-bottom: 4px; }
+  .detail-example { font-size: 13px; color: #666; font-style: italic; }
+  .special-tag { display: inline-block; margin-top: 6px; font-size: 11px; background: #fff0e6; color: #b35f00; border-radius: 6px; padding: 2px 8px; font-style: normal; border: 1px solid #f0c090; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: #888; margin: 1.25rem 0 0.6rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+  .card { background: #fff; border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .card:hover { background: #f5f7ff; border-color: #8fa6e8; }
+  .card.active { background: #eef2ff; border: 2px solid #4466cc; }
+  .card.special { border-color: #f5c48a; background: #fff9f3; }
+  .card.special:hover { background: #fff3e8; border-color: #e8a050; }
+  .card.special.active { background: #fff0e0; border: 2px solid #d97a20; }
+  .card-big { font-size: 22px; font-weight: 500; color: #222; }
+  .card-small { font-size: 12px; color: #888; margin-top: 1px; }
+  .card.special .card-big { color: #b35f00; }
+  .hint { font-size: 12px; color: #999; margin-top: 1rem; }
+</style>
+
+<div class="wrap">
+  <div class="detail" id="detail">
+    <div class="detail-letter" id="d-letter">A</div>
+    <div>
+      <div class="detail-sound" id="d-sound">Som: como o "a" em <strong>casa</strong></div>
+      <div class="detail-example" id="d-example">Exemplo: <em>auto</em> — carro</div>
+      <div id="d-tag"></div>
+    </div>
+  </div>
+
+  <div class="section-label">Similares ao português</div>
+  <div class="grid" id="grid-easy"></div>
+
+  <div class="section-label">Sons especiais</div>
+  <div class="grid" id="grid-special"></div>
+
+  <div class="hint">Clique em uma letra para ver o som e exemplo</div>
+</div>
+
+<script>
+const letters = [
+  { l:"A", lc:"a", s:'como o "a" em <strong>casa</strong>', ex:"auto — carro", sp:false },
+  { l:"B", lc:"b", s:'como o "b" em <strong>bola</strong>', ex:"brat — irmão", sp:false },
+  { l:"D", lc:"d", s:'como o "d" em <strong>dado</strong>', ex:"dan — dia", sp:false },
+  { l:"E", lc:"e", s:'como o "e" em <strong>melo</strong>', ex:"evo — aqui está", sp:false },
+  { l:"F", lc:"f", s:'como o "f" em <strong>faca</strong>', ex:"fala — palavra", sp:false },
+  { l:"G", lc:"g", s:'sempre como o "g" em <strong>gato</strong>', ex:"grad — cidade", sp:false },
+  { l:"I", lc:"i", s:'como o "i" em <strong>vida</strong>', ex:"ime — nome", sp:false },
+  { l:"K", lc:"k", s:'como o "k" em <strong>kilo</strong>', ex:"kuća — casa", sp:false },
+  { l:"L", lc:"l", s:'como o "l" em <strong>lua</strong>', ex:"luk — arco/alho", sp:false },
+  { l:"M", lc:"m", s:'como o "m" em <strong>mar</strong>', ex:"more — mar", sp:false },
+  { l:"N", lc:"n", s:'como o "n" em <strong>navio</strong>', ex:"nos — nariz", sp:false },
+  { l:"O", lc:"o", s:'como o "o" em <strong>bola</strong>', ex:"oko — olho", sp:false },
+  { l:"P", lc:"p", s:'como o "p" em <strong>pato</strong>', ex:"pas — cachorro", sp:false },
+  { l:"R", lc:"r", s:'como o "r" vibrante em <strong>rato</strong>', ex:"ruka — mão", sp:false },
+  { l:"S", lc:"s", s:'como o "s" em <strong>sapo</strong>', ex:"sat — hora/relógio", sp:false },
+  { l:"T", lc:"t", s:'como o "t" em <strong>tatu</strong>', ex:"tri — três", sp:false },
+  { l:"U", lc:"u", s:'como o "u" em <strong>uva</strong>', ex:"ulica — rua", sp:false },
+  { l:"V", lc:"v", s:'como o "v" em <strong>vaca</strong>', ex:"voda — água", sp:false },
+  { l:"Z", lc:"z", s:'como o "z" em <strong>zero</strong>', ex:"zemlja — terra", sp:false },
+  { l:"C", lc:"c", s:'"ts" — como o "ts" em <strong>pizza</strong>', ex:"car — czar/rei", sp:true },
+  { l:"Č", lc:"č", s:'"tch" forte — como <strong>tchau</strong>', ex:"čaj — chá", sp:true },
+  { l:"Ć", lc:"ć", s:'"tch" suave e palatizado', ex:"kuća — casa", sp:true },
+  { l:"Dž", lc:"dž", s:'"dj" forte — como o "j" em inglês <em>jungle</em>', ex:"džungla — selva", sp:true },
+  { l:"Đ", lc:"đ", s:'"dj" suave e palatizado', ex:"đak — aluno", sp:true },
+  { l:"H", lc:"h", s:'gutural — como o "rr" em <strong>carro</strong>', ex:"hvala — obrigado", sp:true },
+  { l:"J", lc:"j", s:'semivogal "i" — como o "i" em <strong>pai</strong>', ex:"ja — eu", sp:true },
+  { l:"Lj", lc:"lj", s:'"lh" — como <strong>filho</strong>', ex:"ljubav — amor", sp:true },
+  { l:"Nj", lc:"nj", s:'"nh" — como <strong>banho</strong>', ex:"njegova — dele", sp:true },
+  { l:"Š", lc:"š", s:'"sh" — como o "ch" em <strong>chave</strong>', ex:"šuma — floresta", sp:true },
+  { l:"Ž", lc:"ž", s:'"zh" — como o "j" francês em <em>je</em>', ex:"žena — mulher", sp:true },
+];
+
+function show(item) {
+  document.getElementById('d-letter').textContent = item.l;
+  document.getElementById('d-sound').innerHTML = 'Som: ' + item.s;
+  document.getElementById('d-example').innerHTML = 'Exemplo: <em>' + item.ex + '</em>';
+  document.getElementById('d-tag').innerHTML = item.sp ? '<span class="special-tag">letra especial</span>' : '';
+  document.getElementById('detail').style.background = item.sp ? '#fff8f0' : '#f0f4ff';
+  document.getElementById('detail').style.borderColor = item.sp ? '#f0c090' : '#c7d4f7';
+  document.getElementById('d-letter').style.color = item.sp ? '#b35f00' : '#3451b2';
+}
+
+function buildGrid(id, items) {
+  const g = document.getElementById(id);
+  items.forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'card' + (item.sp ? ' special' : '');
+    d.innerHTML = '<div class="card-big">' + item.l + '</div><div class="card-small">' + item.lc + '</div>';
+    d.onclick = () => {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      d.classList.add('active');
+      show(item);
+    };
+    g.appendChild(d);
+  });
+}
+
+buildGrid('grid-easy', letters.filter(l => !l.sp));
+buildGrid('grid-special', letters.filter(l => l.sp));
+show(letters[0]);
+document.querySelector('.card').classList.add('active');
+</script>
